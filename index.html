@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KnowVault — Personal Knowledge Space</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f7;--sf:#fff;--soft:#f8f8fa;--bd:#e6e6eb;--tx:#15151a;--mu:#777983;--pr:#6257e8;--pd:#5046cf;--ps:rgba(98,87,232,.09);--red:#d95757;--rs:#fff3f2;--ye:#b47a16;--sh:0 1px 2px rgba(16,18,27,.03),0 14px 40px rgba(16,18,27,.06)}
+[data-theme=dark]{--bg:#0a0b0f;--sf:#13151c;--soft:#151821;--bd:#292c36;--tx:#f4f4f6;--mu:#9296a3;--pr:#8b83ff;--pd:#766df1;--ps:rgba(139,131,255,.12);--red:#f07878;--rs:rgba(240,120,120,.08);--ye:#d5a03b;--sh:0 18px 55px rgba(0,0,0,.24)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+h1,h2,h3,.logo,.num{font-family:"Space Grotesk",sans-serif;letter-spacing:-.03em}
+.sidebar{width:250px;position:fixed;inset:0 auto 0 0;background:var(--sf);border-right:1px solid var(--bd);padding:20px 14px;z-index:50;overflow-y:auto;transition:transform .25s}
+.brand{display:flex;gap:11px;align-items:center;padding:4px 10px 22px}
+.logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#18181d,#5146cf);color:#fff;font-weight:700}
+.brand small{display:block;color:var(--mu);font-size:10px}
+.lbl{color:var(--mu);font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;padding:12px 12px 6px}
+.nav{width:100%;border:0;background:none;color:var(--mu);border-radius:11px;padding:10px 12px;display:flex;gap:10px;align-items:center;text-align:left;margin-bottom:3px;font-size:13px}
+.nav:hover{background:var(--soft);color:var(--tx)}.nav.on{background:var(--ps);color:var(--pr);font-weight:700;box-shadow:inset 3px 0 var(--pr)}
+.main{margin-left:250px;min-width:0}
+.top{height:72px;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:14px;padding:0 30px;position:sticky;top:0;z-index:30}
+.burger{display:none;border:0;background:none;font-size:22px}
+.search{flex:1;max-width:650px}.search input{width:100%;height:44px;border:1px solid var(--bd);border-radius:13px;background:var(--soft);padding:0 15px;outline:none;font-size:13px}
+input:focus,textarea:focus,select:focus{border-color:var(--pr)!important;box-shadow:0 0 0 3px var(--ps)}
+.ibtn{width:42px;height:42px;border:1px solid var(--bd);background:var(--sf);border-radius:12px}
+.content{max-width:1500px;margin:auto;padding:32px 34px 60px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.head h1{font-size:30px}.head p,.sub{color:var(--mu);font-size:13px;margin-top:5px}
+.btn{border:0;background:linear-gradient(135deg,var(--pr),#766cf1);color:#fff;padding:10px 16px;border-radius:12px;font-size:12px;font-weight:700}
+.btn.sec{background:var(--sf);color:var(--tx);border:1px solid var(--bd)}
+.sm{border:1px solid var(--bd);background:var(--soft);color:var(--mu);border-radius:8px;padding:6px 9px;font-size:10px}.sm:hover{color:var(--pr);border-color:var(--pr)}.sm.red:hover{color:var(--red);border-color:var(--red)}
+.sec-t{display:flex;justify-content:space-between;align-items:center;margin:26px 0 13px}.sec-t h2{font-size:17px}.sec-t span{color:var(--mu);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.list{display:grid;gap:10px}
+.top2{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:20px 0}
+.cal{padding:20px 22px}.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-g b{text-align:center;color:var(--mu);font-size:9px;padding-bottom:5px}
+.d{height:34px;display:grid;place-items:center;border-radius:9px;font-size:12px;font-weight:600;background:var(--soft);position:relative}
+.d.p{background:var(--rs);color:var(--red);opacity:.7}.d.t{background:var(--pr);color:#fff}.d.e{background:none}
+.d.due::after{content:"";position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--ye)}
+.tr{padding:18px;display:flex;flex-direction:column;max-height:420px}
+.tr select,.tr textarea,.f input,.f textarea,.f select{width:100%;border:1px solid var(--bd);background:var(--soft);border-radius:10px;padding:10px 12px;font-size:12px;outline:none;margin-bottom:9px}
+.tr textarea{min-height:56px;resize:none}.trl{overflow-y:auto;margin-top:10px;display:grid;gap:6px;flex:1}
+.tri{display:flex;gap:8px;align-items:center;font-size:11px;background:var(--soft);border:1px solid var(--bd);border-radius:9px;padding:6px 9px}
+.tri em{font-style:normal;background:var(--ps);color:var(--pr);font-weight:700;font-size:9px;padding:3px 6px;border-radius:6px;white-space:nowrap}.tri span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{padding:18px}.stat small{color:var(--mu);font-size:12px}.num{font-size:29px;font-weight:600;margin-top:8px}
+.sc{padding:20px;cursor:pointer;transition:.2s;min-height:180px}.sc:hover{transform:translateY(-3px);border-color:var(--pr)}
+.sc .t{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--ps);color:var(--pr);font-weight:700;font-size:13px;font-family:"Space Grotesk"}
+.cnt{color:var(--mu);border:1px solid var(--bd);border-radius:9px;padding:4px 8px;font-size:10px}
+.sc h3{font-size:17px;margin-bottom:10px}.sc .l{font-size:12px;padding:6px 2px;border-top:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item{padding:15px 18px;display:flex;gap:14px;align-items:flex-start}.mn{flex:1;min-width:0}
+.star{background:none;border:0;font-size:18px;color:var(--ye)}
+.it{font-size:13px;font-weight:650}.ip{color:var(--mu);font-size:12px;margin-top:5px;white-space:pre-wrap;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.ip.open{-webkit-line-clamp:unset}
+.src{color:var(--pr);font-size:10px;margin-top:6px}.acts{display:flex;gap:5px;flex-wrap:wrap}
+.empty{text-align:center;padding:50px 20px;color:var(--mu)}.empty h3{color:var(--tx);margin:6px 0 3px}
+.pbar{height:7px;background:var(--soft);border-radius:9px;overflow:hidden;border:1px solid var(--bd);margin:10px 0}.pbar i{display:block;height:100%;background:var(--pr);transition:width .3s}
+.task{display:flex;gap:9px;align-items:center;font-size:12px;padding:6px 0;border-top:1px solid var(--bd)}.task.done span{text-decoration:line-through;color:var(--mu)}.task span{flex:1}
+.addt{display:flex;gap:6px;margin-top:10px}.addt input{flex:1;border:1px solid var(--bd);background:var(--soft);border-radius:9px;padding:8px 10px;font-size:12px;outline:none}
+.ov{position:fixed;inset:0;background:rgba(8,10,18,.5);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}.ov.show{display:flex}
+.modal{width:100%;max-width:600px;max-height:90vh;overflow:auto;background:var(--sf);border:1px solid var(--bd);border-radius:20px}
+.mh,.mf{padding:18px 22px;display:flex;justify-content:space-between;gap:9px}.mh{border-bottom:1px solid var(--bd)}.mf{border-top:1px solid var(--bd);justify-content:flex-end}.mb{padding:22px}
+.f label{display:block;font-size:11px;font-weight:650;margin-bottom:6px}.f textarea{min-height:110px;resize:vertical}
+.toast{position:fixed;right:24px;bottom:24px;background:#171923;color:#fff;padding:12px 16px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(16px);pointer-events:none;transition:.25s;z-index:200}.toast.show{opacity:1;transform:none}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main{margin-left:0}.burger{display:block}.top{padding:0 15px}.content{padding:22px 15px}.top2{grid-template-columns:1fr}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.item{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo">K</div><div><b>KnowVault</b><small>Personal knowledge space</small></div></div>
+ <div class="lbl">Workspace</div>
+ <button class="nav" data-p="dashboard">⌂ Dashboard</button>
+ <button class="nav" data-p="subjects">▦ Subjects</button>
+ <button class="nav" data-p="plans">◎ Plans</button>
+ <button class="nav" data-p="priority">★ Priority</button>
+ <div class="lbl">Personal</div>
+ <button class="nav" data-p="details">◉ My Details</button>
+ <button class="nav" data-p="qa">▤ Application Q&amp;A</button>
+ <button class="nav" data-p="links">↗ Important Links</button>
+ <button class="nav" data-p="importantNotes">⭐ Important Notes</button>
+ <div class="lbl">Data</div>
+ <button class="nav" id="exp">↓ Export Backup</button>
+ <label class="nav">↑ Import Backup<input type="file" id="imp" accept=".json" hidden></label>
+</aside>
+<main class="main">
+ <header class="top">
+  <button class="burger" id="burger">☰</button>
+  <div class="search"><input id="q" type="search" placeholder="Search everything…  (Ctrl/⌘ + K)"></div>
+  <button class="ibtn" id="theme" title="Toggle theme">☾</button>
+ </header>
+ <div class="content" id="view"></div>
+</main>
+<div class="ov" id="ov"><div class="modal">
+ <div class="mh"><h2 id="mt"></h2><button class="sm" onclick="closeM()">✕</button></div>
+ <div class="mb f" id="mbody"></div>
+ <div class="mf"><button class="btn sec" onclick="closeM()">Cancel</button><button class="btn" id="msave">Save</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY="knowvault_data_v2";
+const DEFAULT_SUBJECTS=[["subject1","Subject 1","S1"],["subject2","Subject 2","S2"]].map(([id,name,icon])=>({id,name,icon}));
+const COL={
+ details:{name:"My Details",icon:"👤",f:[["title","Name / Field","i"],["content","Value","a"]]},
+ qa:{name:"Application Q&A",icon:"💬",f:[["question","Question / Prompt","a"],["short","Short answer","a"],["medium","Medium answer","a"]]},
+ links:{name:"Important Links",icon:"🔗",f:[["title","Name","i"],["url","URL","i"]]},
+ importantNotes:{name:"Important Notes",icon:"⭐",f:[["title","Title","i"],["content","Note","a"]]},
+ sub:{name:"Item",f:[["title","Title","i"],["content","Content","a"]]}
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=d=>new Date(d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+const dayKey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+
+/* ---------- data ---------- */
+let data,loadOk=true;
+try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){loadOk=false}
+function normalize(){
+ if(!data||typeof data!=="object"||Array.isArray(data)){data={};}
+ if(!data.subjects||typeof data.subjects!=="object"||Array.isArray(data.subjects))data.subjects={};
+ ["details","qa","links","importantNotes","timeRecords","plans"].forEach(k=>{if(!Array.isArray(data[k]))data[k]=[]});
+ if(!Array.isArray(data.subjectList))data.subjectList=DEFAULT_SUBJECTS.map(s=>({...s}));
+ const LEGACY={python:["Python","PY"],r:["R Programming","R"],dbms:["DBMS","DB"],os:["Operating Systems","OS"],dfs:["DFS","DF"],professional:["Professional Skills","PS"]};
+ Object.keys(data.subjects).forEach(id=>{
+  if(data.subjectList.some(s=>s.id===id))return;
+  const items=data.subjects[id];
+  if(!Array.isArray(items)||!items.length){delete data.subjects[id];return}
+  const [name,icon]=LEGACY[id]||[id,id.slice(0,2).toUpperCase()];
+  data.subjectList.push({id,name,icon});
+ });
+ data.subjectList.forEach(s=>{if(!Array.isArray(data.subjects[s.id]))data.subjects[s.id]=[]});
+}
+normalize();
+function persist(){if(loadOk||data._force){localStorage.setItem(KEY,JSON.stringify(data))}}
+function save(){persist();render()}
+persist();
+
+/* ---------- helpers ---------- */
+const arr=c=>c.startsWith("s:")?data.subjects[c.slice(2)]:data[c];
+const fields=c=>c.startsWith("s:")?COL.sub.f:COL[c].f;
+const subj=id=>data.subjectList.find(s=>s.id===id);
+const sorted=a=>[...a].sort((x,y)=>(!!y.priority-!!x.priority)||new Date(y.createdAt)-new Date(x.createdAt));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("show"),2000)}
+function safeUrl(u){u=String(u).trim();return /^https?:\/\//i.test(u)?u:"https://"+u}
+function view(it){return{title:it.title||it.question||"",body:it.content||it.url||it.medium||""}}
+function everything(){
+ const r=[];
+ data.subjectList.forEach(s=>data.subjects[s.id].forEach(i=>r.push({...i,col:"s:"+s.id,src:s.name})));
+ ["details","qa","links","importantNotes"].forEach(c=>data[c].forEach(i=>r.push({...i,col:c,src:COL[c].name})));
+ return r.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+}
+
+/* ---------- navigation ---------- */
+let S={page:"dashboard",sub:null,q:""};
+function go(p,sub=null){S.page=p;S.sub=sub;if(p!=="search"){$("#q").value="";S.q=""}$("#sidebar").classList.remove("open");render();scrollTo({top:0})}
+document.querySelectorAll(".nav[data-p]").forEach(b=>b.onclick=()=>go(b.dataset.p));
+$("#burger").onclick=()=>$("#sidebar").classList.toggle("open");
+$("#q").oninput=e=>{S.q=e.target.value.trim().toLowerCase();if(!S.q){go("dashboard");return}S.page="search";render()};
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#q").focus()}if(e.key==="Escape")closeM()});
+
+/* ---------- item card ---------- */
+function card(col,it,opts={}){
+ const v=view(it),isQa=col==="qa";
+ const body=isQa?"Short: "+it.short+"\n\nMedium: "+it.medium:v.body;
+ const copies=isQa?`<button class="sm" onclick="cp('${col}','${it.id}','short')">Copy short</button><button class="sm" onclick="cp('${col}','${it.id}','medium')">Copy medium</button>`:`<button class="sm" onclick="cp('${col}','${it.id}')">Copy</button>`;
+ const link=col==="links"?`<a class="sm" style="text-decoration:none" href="${esc(safeUrl(it.url))}" target="_blank" rel="noopener">Open ↗</a>`:"";
+ return `<div class="card item"><button class="star" onclick="star('${col}','${it.id}')">${it.priority?"★":"☆"}</button>
+ <div class="mn"><div class="it">${esc(v.title)}</div><div class="ip" onclick="this.classList.toggle('open')">${esc(body)}</div>
+ <div class="src">${esc(opts.src||"")}${opts.src?" · ":""}${fmt(it.createdAt)}</div></div>
+ <div class="acts">${link}${copies}<button class="sm" onclick="openForm('${col}','${it.id}')">Edit</button><button class="sm red" onclick="del('${col}','${it.id}')">Delete</button></div></div>`}
+const emptyBox=(i,t,p)=>`<div class="card empty"><div style="font-size:28px">${i}</div><h3>${t}</h3><p>${p}</p></div>`;
+const head=(t,p,btn="")=>`<div class="head"><div><h1>${t}</h1><p>${p}</p></div><div class="acts">${btn}</div></div>`;
+
+/* ---------- actions ---------- */
+function star(c,id){const it=arr(c).find(x=>x.id===id);if(it){it.priority=!it.priority;save();toast(it.priority?"Added to Priority":"Removed from Priority")}}
+function del(c,id){if(!confirm("Delete this item?"))return;const k=c.startsWith("s:")?c.slice(2):c;if(c.startsWith("s:"))data.subjects[k]=data.subjects[k].filter(x=>x.id!==id);else data[c]=data[c].filter(x=>x.id!==id);save();toast("Deleted")}
+async function cp(c,id,f){const it=arr(c).find(x=>x.id===id);const t=f?it[f]:(it.content||it.url);try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("✓ Copied")}
+
+/* ---------- modal / forms ---------- */
+let onSave=null;
+function openM(title,html,fn){$("#mt").textContent=title;$("#mbody").innerHTML=html;onSave=fn;$("#ov").classList.add("show");setTimeout(()=>{const f=$("#mbody input,#mbody textarea");f&&f.focus()},50)}
+function closeM(){$("#ov").classList.remove("show");onSave=null}
+$("#msave").onclick=()=>onSave&&onSave();
+$("#ov").onclick=e=>{if(e.target.id==="ov")closeM()};
+const val=id=>$("#"+id).value.trim();
+function openForm(col,id=null){
+ const it=id?arr(col).find(x=>x.id===id):{};const f=fields(col);
+ const html=f.map(([k,l,t])=>`<label>${l}</label>${t==="a"?`<textarea id="f_${k}">${esc(it[k])}</textarea>`:`<input id="f_${k}" value="${esc(it[k])}">`}`).join("")+
+ `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="f_pr" style="width:auto;margin:0" ${it.priority?"checked":""}> Mark as priority</label>`;
+ openM((id?"Edit ":"Add ")+(col.startsWith("s:")?subj(col.slice(2)).name+" item":COL[col].name),html,()=>{
+  const o={};for(const [k,l] of f){o[k]=val("f_"+k);if(!o[k])return toast("Please fill: "+l)}
+  o.priority=$("#f_pr").checked;
+  if(id)Object.assign(it,o);else arr(col).unshift({id:uid(),...o,createdAt:new Date().toISOString()});
+  closeM();save();toast("✓ Saved")});
+}
+function openSubjectForm(id=null){
+ const s=id?subj(id):{};
+ openM(id?"Edit subject":"New subject",`<label>Subject name</label><input id="sn" value="${esc(s.name)}" placeholder="e.g. Machine Learning"><label>Short icon (1–3 characters or emoji)</label><input id="si" maxlength="3" value="${esc(s.icon)}" placeholder="ML">`,()=>{
+  const name=val("sn");if(!name)return toast("Enter a subject name");
+  const icon=(val("si")||name.slice(0,2)).toUpperCase();
+  if(id){s.name=name;s.icon=icon}else{const nid=uid();data.subjectList.push({id:nid,name,icon});data.subjects[nid]=[]}
+  closeM();save();toast("✓ Subject saved")});
+}
+function delSubject(id){const s=subj(id);if(!confirm(`Delete "${s.name}" and its ${data.subjects[id].length} item(s)?`))return;data.subjectList=data.subjectList.filter(x=>x.id!==id);delete data.subjects[id];S.page="subjects";save();toast("Subject deleted")}
+function moveSubject(id,d){const a=data.subjectList,i=a.findIndex(s=>s.id===id),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save()}
+
+/* ---------- plans ---------- */
+function openPlanForm(id=null){
+ const p=id?data.plans.find(x=>x.id===id):{};
+ openM(id?"Edit plan":"New plan",`<label>Plan title</label><input id="pt" value="${esc(p.title)}" placeholder="e.g. Finish DBMS unit 3"><label>Goal / notes</label><textarea id="pg">${esc(p.goal)}</textarea><label>Target date (optional)</label><input type="date" id="pd" value="${esc(p.due)}">`,()=>{
+  const title=val("pt");if(!title)return toast("Enter a plan title");
+  const o={title,goal:val("pg"),due:$("#pd").value};
+  if(id)Object.assign(p,o);else data.plans.unshift({id:uid(),...o,tasks:[],createdAt:new Date().toISOString()});
+  closeM();save();toast("✓ Plan saved")});
+}
+function addTask(pid){const el=$("#nt_"+pid),t=el.value.trim();if(!t)return;data.plans.find(p=>p.id===pid).tasks.push({id:uid(),text:t,done:false});save();setTimeout(()=>$("#nt_"+pid)?.focus(),0)}
+function toggleTask(pid,tid){const t=data.plans.find(p=>p.id===pid).tasks.find(x=>x.id===tid);t.done=!t.done;save()}
+function delTask(pid,tid){const p=data.plans.find(x=>x.id===pid);p.tasks=p.tasks.filter(t=>t.id!==tid);save()}
+function delPlan(id){if(confirm("Delete this plan?")){data.plans=data.plans.filter(p=>p.id!==id);save()}}
+function planCard(p){
+ const done=p.tasks.filter(t=>t.done).length,pc=p.tasks.length?Math.round(done/p.tasks.length*100):0;
+ const late=p.due&&p.due<dayKey()&&pc<100;
+ return `<div class="card item" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+ <div><div class="it" style="font-size:15px">${pc===100?"✅ ":""}${esc(p.title)}</div><div class="sub">${esc(p.goal)}</div>
+ ${p.due?`<div class="src" style="color:${late?"var(--red)":"var(--pr)"}">Target: ${fmt(p.due)}${late?" · overdue":""}</div>`:""}</div>
+ <div class="acts"><button class="sm" onclick="openPlanForm('${p.id}')">Edit</button><button class="sm red" onclick="delPlan('${p.id}')">Delete</button></div></div>
+ <div class="pbar"><i style="width:${pc}%"></i></div><div class="sub" style="margin:0 0 6px">${done}/${p.tasks.length} tasks · ${pc}%</div>
+ ${p.tasks.map(t=>`<div class="task ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${p.id}','${t.id}')"><span>${esc(t.text)}</span><button class="sm red" onclick="delTask('${p.id}','${t.id}')">✕</button></div>`).join("")}
+ <div class="addt"><input id="nt_${p.id}" placeholder="Add a step…" onkeydown="if(event.key==='Enter')addTask('${p.id}')"><button class="sm" onclick="addTask('${p.id}')">+ Add</button></div></div>`}
+
+/* ---------- time records ---------- */
+const SLOTS=["12 AM – 2 AM","2 AM – 4 AM","4 AM – 6 AM","6 AM – 8 AM","8 AM – 10 AM","10 AM – 12 PM","12 PM – 2 PM","2 PM – 4 PM","4 PM – 6 PM","6 PM – 8 PM","8 PM – 10 PM","10 PM – 12 AM"];
+function addTime(){const c=val("tc");if(!c)return toast("Enter what you did");data.timeRecords.unshift({id:uid(),date:dayKey(),slot:$("#ts").value,content:c,createdAt:new Date().toISOString()});save();toast("✓ Record added")}
+function delTime(id){data.timeRecords=data.timeRecords.filter(r=>r.id!==id);save()}
+
+/* ---------- pages ---------- */
+function calendar(){
+ const n=new Date(),y=n.getFullYear(),m=n.getMonth(),t=n.getDate();
+ const off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+ const dues=new Set(data.plans.filter(p=>p.due&&p.due.startsWith(y+"-"+String(m+1).padStart(2,"0"))).map(p=>+p.due.slice(8)));
+ let h=`<div class="card cal"><h2 style="margin-bottom:14px;font-size:18px">${n.toLocaleString("default",{month:"long"})} <span class="sub">${y}</span></h2><div class="cal-g">${"MON TUE WED THU FRI SAT SUN".split(" ").map(d=>`<b>${d}</b>`).join("")}`;
+ h+="<div class='d e'></div>".repeat(off);
+ for(let d=1;d<=dim;d++)h+=`<div class="d ${d<t?"p":d===t?"t":""} ${dues.has(d)?"due":""}" ${dues.has(d)?'title="Plan deadline"':""}>${d}</div>`;
+ return h+`</div><div class="sub" style="margin-top:10px;font-size:10px">● yellow dot = plan deadline</div></div>`}
+function timePanel(){
+ const rs=data.timeRecords.filter(r=>r.date===dayKey());
+ return `<div class="card tr"><h2 style="font-size:17px">Time Record</h2><div class="sub" style="margin:2px 0 12px">${new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"})}</div>
+ <select id="ts">${SLOTS.map(s=>`<option>${s}</option>`).join("")}</select><textarea id="tc" placeholder="What did you do?"></textarea>
+ <button class="btn" onclick="addTime()">+ Add Record</button>
+ <div class="trl">${rs.length?rs.map(r=>`<div class="tri"><em>${esc(r.slot)}</em><span title="${esc(r.content)}">${esc(r.content)}</span><button class="sm red" onclick="delTime('${r.id}')">✕</button></div>`).join(""):`<div class="sub" style="text-align:center">No records today.</div>`}</div></div>`}
+function subjectCard(s){
+ const items=sorted(data.subjects[s.id]).slice(0,4),n=data.subjects[s.id].length;
+ return `<div class="card sc" onclick="go('subject','${s.id}')"><div class="t"><div class="ico">${esc(s.icon)}</div><span class="cnt">${n} item${n===1?"":"s"}</span></div><h3>${esc(s.name)}</h3>
+ ${items.length?items.map(i=>`<div class="l">${i.priority?"★ ":""}${esc(i.title)}</div>`).join(""):`<div class="sub">Nothing added yet</div>`}${n>4?`<div class="src">+ ${n-4} more</div>`:""}</div>`}
+const prio=()=>everything().filter(i=>i.priority);
+const listPage=c=>{const a=sorted(data[c]);return head(COL[c].name,"",`<button class="btn" onclick="openForm('${c}')">+ Add</button>`)+`<div class="list">${a.length?a.map(i=>card(c,i)).join(""):emptyBox(COL[c].icon,"Nothing here yet","Click + Add to save your first entry.")}</div>`};
+
+const PAGES={
+ dashboard(){
+  const h=new Date().getHours(),all=everything(),pr=prio();
+  const stat=(l,v)=>`<div class="card stat"><small>${l}</small><div class="num">${v}</div></div>`;
+  const openPlans=data.plans.filter(p=>!p.tasks.length||p.tasks.some(t=>!t.done));
+  return `<h1 style="font-size:34px">${h<12?"Good morning":h<18?"Good afternoon":"Good evening"} 👋</h1><p class="sub">Your personal knowledge and planning workspace.</p>
+  <div class="top2">${calendar()}${timePanel()}</div>
+  <div class="stats">${stat("Total Items",all.length)}${stat("Priority",pr.length)}${stat("Subjects",data.subjectList.length)}${stat("Active Plans",openPlans.length)}</div>
+  <div class="sec-t"><h2>Subjects</h2><button class="sm" onclick="openSubjectForm()">+ New subject</button></div><div class="grid">${data.subjectList.map(subjectCard).join("")}</div>
+  <div class="sec-t"><h2>Active plans</h2><span onclick="go('plans')" style="cursor:pointer">View all →</span></div><div class="list">${openPlans.slice(0,2).map(planCard).join("")||emptyBox("◎","No active plans","Create one in the Plans section.")}</div>
+  <div class="sec-t"><h2>Priority</h2></div><div class="list">${pr.slice(0,4).map(i=>card(i.col,i,{src:i.src})).join("")||emptyBox("☆","No priority items","Star something to pin it here.")}</div>
+  <div class="sec-t"><h2>Recently added</h2></div><div class="list">${all.slice(0,5).map(i=>card(i.col,i,{src:i.src})).join("")||emptyBox("✨","Your vault is empty","Start by adding a subject item.")}</div>`},
+ subjects(){return head("Subjects","Create your own knowledge areas.",`<button class="btn" onclick="openSubjectForm()">+ New subject</button>`)+`<div class="grid">${data.subjectList.map(subjectCard).join("")}</div>`},
+ subject(){
+  const s=subj(S.sub);if(!s){return PAGES.subjects()}
+  const a=sorted(data.subjects[s.id]),i=data.subjectList.indexOf(s);
+  return `<button class="sm" onclick="go('subjects')" style="margin-bottom:16px">← Back</button>`+head(`${esc(s.icon)} ${esc(s.name)}`,`${a.length} saved item(s)`,
+  `<button class="sm" onclick="moveSubject('${s.id}',-1)" ${i?"":"disabled"}>◀</button><button class="sm" onclick="moveSubject('${s.id}',1)">▶</button><button class="sm" onclick="openSubjectForm('${s.id}')">Rename</button><button class="sm red" onclick="delSubject('${s.id}')">Delete subject</button><button class="btn" onclick="openForm('s:${s.id}')">+ Add item</button>`)+
+  `<div class="list">${a.length?a.map(x=>card("s:"+s.id,x)).join(""):emptyBox("📝","No items yet","Add anything you want to remember.")}</div>`},
+ plans(){const a=[...data.plans].sort((x,y)=>(x.due||"9")<(y.due||"9")?-1:1);return head("Plans","Break goals into steps and track progress.",`<button class="btn" onclick="openPlanForm()">+ New plan</button>`)+`<div class="list">${a.map(planCard).join("")||emptyBox("◎","No plans yet","Create a plan like “Learn SQL in 2 weeks”.")}</div>`},
+ priority(){const a=prio();return head("Priority","Your most important information.")+`<div class="list">${a.map(i=>card(i.col,i,{src:i.src})).join("")||emptyBox("★","No priority items","Star important entries to see them here.")}</div>`},
+ details:()=>listPage("details"),qa:()=>listPage("qa"),links:()=>listPage("links"),importantNotes:()=>listPage("importantNotes"),
+ search(){
+  const r=everything().filter(i=>JSON.stringify(Object.values(i)).toLowerCase().includes(S.q));
+  const pl=data.plans.filter(p=>JSON.stringify(p).toLowerCase().includes(S.q));
+  return head("Search results",`${r.length+pl.length} result(s) found`)+`<div class="list">${pl.map(planCard).join("")}${r.map(i=>card(i.col,i,{src:i.src})).join("")||(pl.length?"":emptyBox("⌕","No results","Try another keyword."))}</div>`}
+};
+function render(){
+ const active=S.page==="subject"?"subjects":S.page;
+ document.querySelectorAll(".nav[data-p]").forEach(b=>b.classList.toggle("on",b.dataset.p===active));
+ $("#view").innerHTML=(PAGES[S.page]||PAGES.dashboard)();
+}
+
+/* ---------- export / import ---------- */
+$("#exp").onclick=()=>{
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ a.download="knowvault-backup-"+dayKey()+".json";a.click();URL.revokeObjectURL(a.href);toast("Backup exported")};
+$("#imp").onchange=function(){
+ const f=this.files[0];if(!f)return;const r=new FileReader();
+ r.onload=e=>{try{const d=JSON.parse(e.target.result);if(!d||typeof d!=="object"||!d.subjects||Array.isArray(d.subjects))throw 0;
+  if(!confirm("Replace current data with this backup?"))return;data=d;normalize();loadOk=true;save();toast("Backup imported")}catch{toast("Invalid backup file")}};
+ r.readAsText(f);this.value=""};
+
+/* ---------- theme ---------- */
+function setTheme(t){document.documentElement.dataset.theme=t;$("#theme").textContent=t==="dark"?"☀":"☾";localStorage.setItem("knowvault_theme",t)}
+setTheme(localStorage.getItem("knowvault_theme")||"dark");
+$("#theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+
+if(!loadOk)setTimeout(()=>toast("Stored data was unreadable — saving is paused to protect it. Import a backup to continue."),500);
+render();
+</script>
+</body>
+</html>
